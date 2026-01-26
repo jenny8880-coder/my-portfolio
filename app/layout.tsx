@@ -65,6 +65,20 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        {/* Google tag (gtag.js) */}
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-CRNKX3EVW4"></script>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+              gtag('config', 'G-CRNKX3EVW4');
+            `,
+          }}
+        />
+      </head>
       <body
         className={`${headingFont.variable} ${bodyFont.variable} ${interFont.variable} ${aksharFont.variable} antialiased`}
         style={{ backgroundColor: 'var(--background-primary)', color: 'var(--text-primary)' }}

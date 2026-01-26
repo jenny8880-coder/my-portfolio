@@ -975,8 +975,9 @@ function Frame10({ social }: { social: PortfolioData['social'] }) {
         // Reset status after 3 seconds
         setTimeout(() => setSubmitStatus('idle'), 3000);
       } else {
+        console.error('API Error:', data);
         setSubmitStatus('error');
-        setTimeout(() => setSubmitStatus('idle'), 3000);
+        setTimeout(() => setSubmitStatus('idle'), 5000);
       }
     } catch (error) {
       console.error('Error sending email:', error);

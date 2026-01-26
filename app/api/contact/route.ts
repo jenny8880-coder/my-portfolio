@@ -18,7 +18,8 @@ export async function POST(request: NextRequest) {
     const RESEND_API_KEY = process.env.RESEND_API_KEY;
     
     if (!RESEND_API_KEY) {
-      // For development: log the email details
+      // Log the email details for debugging
+      console.log('⚠️ RESEND_API_KEY not set - email not sent');
       console.log('Email would be sent to:', to || 'jenny8880@gmail.com');
       console.log('Subject: Contact from Portfolio');
       console.log('Body:', {
@@ -29,10 +30,13 @@ export async function POST(request: NextRequest) {
         message
       });
       
-      // Return success for development (set up Resend API key for production)
+      // Return error so user knows email wasn't sent
       return NextResponse.json(
-        { message: 'Email sent successfully (development mode)' },
-        { status: 200 }
+        { 
+          error: 'Email service not configured. Please set RESEND_API_KEY environment variable.',
+          message: 'Email not sent - service not configured'
+        },
+        { status: 500 }
       );
     }
 
