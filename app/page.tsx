@@ -26,24 +26,19 @@ export default function Home() {
       
       setIsClient(true);
       
-      // Check if onboarding was already completed
-      const onboardingCompleted = localStorage.getItem('onboardingCompleted') === 'true';
-      if (onboardingCompleted) {
-        setShowOnboarding(false);
-      }
-      
-      // Restore theme from localStorage if available
-      const savedTheme = localStorage.getItem('currentTheme') as ThemeId;
-      if (savedTheme && ['calm', 'focused', 'vibrant'].includes(savedTheme)) {
-        setCurrentTheme(savedTheme);
-      }
-
       // Check if URL has hash (coming from project detail page)
       const hash = window.location.hash;
       const hasProjectsHash = hash === '#projects-section' || hash === '#work';
       
+      // If there's a hash, skip onboarding and show the theme
       if (hasProjectsHash) {
         setShowOnboarding(false);
+        
+        // Restore theme from localStorage if available
+        const savedTheme = localStorage.getItem('currentTheme') as ThemeId;
+        if (savedTheme && ['calm', 'focused', 'vibrant'].includes(savedTheme)) {
+          setCurrentTheme(savedTheme);
+        }
         
         // Scroll to projects section after a brief delay
         setTimeout(() => {
@@ -62,6 +57,16 @@ export default function Home() {
             }, 100);
           }
         }, 100);
+      } else {
+        // No hash = root URL visit = always show onboarding
+        // Don't check localStorage for onboardingCompleted
+        setShowOnboarding(true);
+        
+        // Still restore theme for after onboarding completes
+        const savedTheme = localStorage.getItem('currentTheme') as ThemeId;
+        if (savedTheme && ['calm', 'focused', 'vibrant'].includes(savedTheme)) {
+          setCurrentTheme(savedTheme);
+        }
       }
     } catch (err) {
       console.error('Error in Home useEffect:', err);

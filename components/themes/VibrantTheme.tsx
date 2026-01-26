@@ -49,7 +49,7 @@ function Frame28({ navItems }: { navItems: PortfolioData['navigation']['items'] 
     const sections = [
       { id: 'home', label: 'Home' },
       { id: 'about', label: 'About' },
-      { id: 'work', label: 'Work' },
+      { id: 'projects-section', label: 'Work' }, // Map projects-section to Work
       { id: 'contact', label: 'Contact' }
     ];
 
@@ -104,9 +104,9 @@ function Frame28({ navItems }: { navItems: PortfolioData['navigation']['items'] 
 
   const handleNavClick = (label: string) => {
     const sectionId = label.toLowerCase();
-    setActiveSection(sectionId);
     // Map "work" to "projects-section" for consistency with other themes
     const elementId = sectionId === 'work' ? 'projects-section' : sectionId;
+    setActiveSection(sectionId);
     const element = document.getElementById(elementId);
     if (element) {
       // Scroll to center the section in the viewport
