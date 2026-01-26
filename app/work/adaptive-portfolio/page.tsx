@@ -132,7 +132,7 @@ export default function AdaptivePortfolioShowcase() {
         >
           <img 
             src={`${imagePath}${cacheBuster}`}
-            alt={`${project?.title || 'Adaptive Portfolio'} - Section ${index + 1}`}
+            alt={`${project?.title || 'my portfolio'} - Section ${index + 1}`}
             className="w-full h-auto"
             loading={index === 0 ? 'eager' : 'lazy'}
           />
@@ -190,7 +190,7 @@ export default function AdaptivePortfolioShowcase() {
 
       {/* SEO & Accessibility (Hidden Text) */}
       <div className="sr-only">
-        <h1>Adaptive Portfolio - Case Study</h1>
+        <h1>my portfolio - Case Study</h1>
         <p>A personalized portfolio experience with adaptive themes and interactive onboarding.</p>
       </div>
 

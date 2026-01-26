@@ -4,51 +4,68 @@ import { useState, useEffect } from 'react';
 // 1. IMPORT THE DATA (The Bread)
 import { portfolioData } from '@/lib/data'; 
 import { type ThemeId } from '@/lib/context/personalization-context';
-import Onboarding from '../components/Onboarding';
-import CalmTheme from '../components/themes/CalmTheme';
-import FocusedTheme from '../components/themes/FocusedTheme';
-import VibrantTheme from '../components/themes/VibrantTheme';
-import AnimatedBackground from '../components/AnimatedBackground';
-import MobileBlock from '../components/MobileBlock';
+import Onboarding from '@/components/Onboarding';
+import CalmTheme from '@/components/themes/CalmTheme';
+import FocusedTheme from '@/components/themes/FocusedTheme';
+import VibrantTheme from '@/components/themes/VibrantTheme';
+import AnimatedBackground from '@/components/AnimatedBackground';
+import MobileBlock from '@/components/MobileBlock';
 
 export default function Home() {
   const [showOnboarding, setShowOnboarding] = useState(true);
+  const [isClient, setIsClient] = useState(false);
   // Initialize theme - always start with 'calm' to avoid hydration mismatch
   // Will be updated from localStorage in useEffect
   const [currentTheme, setCurrentTheme] = useState<ThemeId>('calm');
 
   // Initialize theme from localStorage and check hash navigation
   useEffect(() => {
-    // Restore theme from localStorage if available
-    const savedTheme = localStorage.getItem('currentTheme') as ThemeId;
-    if (savedTheme && ['calm', 'focused', 'vibrant'].includes(savedTheme)) {
-      setCurrentTheme(savedTheme);
-    }
-
-    // Check if URL has hash (coming from project detail page)
-    const hash = window.location.hash;
-    const hasProjectsHash = hash === '#projects-section' || hash === '#work';
-    
-    if (hasProjectsHash) {
-      setShowOnboarding(false);
+    try {
+      // Only run on client side
+      if (typeof window === 'undefined') return;
       
-      // Scroll to projects section after a brief delay
-      setTimeout(() => {
-        // Try projects-section first, then work as fallback
-        const projectsSection = document.getElementById('projects-section') || document.getElementById('work');
-        if (projectsSection) {
-          projectsSection.scrollIntoView({ 
-            behavior: 'smooth', 
-            block: 'center' 
-          });
-          setTimeout(() => {
-            window.scrollBy({
-              top: -150,
-              behavior: 'smooth'
+      setIsClient(true);
+      
+      // Check if onboarding was already completed
+      const onboardingCompleted = localStorage.getItem('onboardingCompleted') === 'true';
+      if (onboardingCompleted) {
+        setShowOnboarding(false);
+      }
+      
+      // Restore theme from localStorage if available
+      const savedTheme = localStorage.getItem('currentTheme') as ThemeId;
+      if (savedTheme && ['calm', 'focused', 'vibrant'].includes(savedTheme)) {
+        setCurrentTheme(savedTheme);
+      }
+
+      // Check if URL has hash (coming from project detail page)
+      const hash = window.location.hash;
+      const hasProjectsHash = hash === '#projects-section' || hash === '#work';
+      
+      if (hasProjectsHash) {
+        setShowOnboarding(false);
+        
+        // Scroll to projects section after a brief delay
+        setTimeout(() => {
+          // Try projects-section first, then work as fallback
+          const projectsSection = document.getElementById('projects-section') || document.getElementById('work');
+          if (projectsSection) {
+            projectsSection.scrollIntoView({ 
+              behavior: 'smooth', 
+              block: 'center' 
             });
-          }, 100);
-        }
-      }, 100);
+            setTimeout(() => {
+              window.scrollBy({
+                top: -150,
+                behavior: 'smooth'
+              });
+            }, 100);
+          }
+        }, 100);
+      }
+    } catch (err) {
+      console.error('Error in Home useEffect:', err);
+      setIsClient(true); // Still show something
     }
   }, []);
 
@@ -79,6 +96,22 @@ export default function Home() {
       localStorage.setItem('currentTheme', theme);
     }
   };
+
+  // Don't render until client-side hydration is complete
+  if (!isClient) {
+    return (
+      <div style={{ 
+        display: 'flex', 
+        alignItems: 'center', 
+        justifyContent: 'center', 
+        minHeight: '100vh',
+        fontSize: '18px',
+        color: '#666'
+      }}>
+        <div>Loading...</div>
+      </div>
+    );
+  }
 
   if (showOnboarding) {
     return (

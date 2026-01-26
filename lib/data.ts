@@ -79,20 +79,6 @@ export const portfolioData: PortfolioData = {
       ]
     },
     {
-      id: 'adaptive-portfolio',
-      title: 'Adaptive portfolio',
-      description: 'My portfolio',
-      badge: 'Case study',
-      image: '/images/adaptive_portfolio_calm.png',
-      imageFocused: '/images/portfolio_project_focused.png',
-      imageBackgroundColor: '#eaf1fb',
-      contentImages: [
-        '/portfolio/portfolio-section-1.png',
-        '/portfolio/portfolio-section-2.png',
-        '/portfolio/portfolio-section-3.png'
-      ]
-    },
-    {
       id: 'philips',
       title: 'EPD - Philips',
       description: 'Heart imaging and navigation system',
@@ -105,6 +91,20 @@ export const portfolioData: PortfolioData = {
         '/medical/medical-section-2.png',
         '/medical/medical-section-3.png',
         '/medical/medical-section-4.png'
+      ]
+    },
+    {
+      id: 'adaptive-portfolio',
+      title: 'My portfolio',
+      description: 'My portfolio',
+      badge: 'Case study',
+      image: '/images/adaptive_portfolio_calm.png',
+      imageFocused: '/images/portfolio_project_focused.png',
+      imageBackgroundColor: '#eaf1fb',
+      contentImages: [
+        '/portfolio/portfolio-section-1.png',
+        '/portfolio/portfolio-section-2.png',
+        '/portfolio/portfolio-section-3.png'
       ]
     },
     {
