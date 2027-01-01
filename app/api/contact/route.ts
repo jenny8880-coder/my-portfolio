@@ -1,9 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+// Messages always go to this address. Never take the recipient from the browser.
+const CONTACT_EMAIL = 'jenny8880@gmail.com';
+
+// Visitor input must be escaped before it goes into the HTML email.
+function escapeHtml(value: unknown): string {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { firstName, lastName, email, phone, message, to } = body;
+    const { firstName, lastName, email, phone, message } = body;
 
     // Validate required fields
     if (!firstName || !email || !message) {
@@ -20,7 +33,7 @@ export async function POST(request: NextRequest) {
     if (!RESEND_API_KEY) {
       // Log the email details for debugging
       console.log('⚠️ RESEND_API_KEY not set - email not sent');
-      console.log('Email would be sent to:', to || 'jenny8880@gmail.com');
+      console.log('Email would be sent to:', CONTACT_EMAIL);
       console.log('Subject: Contact from Portfolio');
       console.log('Body:', {
         firstName,
@@ -49,17 +62,17 @@ export async function POST(request: NextRequest) {
       },
       body: JSON.stringify({
         from: 'Portfolio Contact <onboarding@resend.dev>', // Update with your verified domain
-        to: to || 'jenny8880@gmail.com',
+        to: CONTACT_EMAIL,
         reply_to: email,
         subject: 'Contact from Portfolio',
         html: `
           <h2>New Contact Form Submission</h2>
-          <p><strong>First Name:</strong> ${firstName}</p>
-          <p><strong>Last Name:</strong> ${lastName || 'Not provided'}</p>
-          <p><strong>Email:</strong> ${email}</p>
-          <p><strong>Phone:</strong> ${phone || 'Not provided'}</p>
+          <p><strong>First Name:</strong> ${escapeHtml(firstName)}</p>
+          <p><strong>Last Name:</strong> ${escapeHtml(lastName || 'Not provided')}</p>
+          <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+          <p><strong>Phone:</strong> ${escapeHtml(phone || 'Not provided')}</p>
           <h3>Message:</h3>
-          <p>${message.replace(/\n/g, '<br>')}</p>
+          <p>${escapeHtml(message).replace(/\n/g, '<br>')}</p>
         `,
         text: `
 New Contact Form Submission
