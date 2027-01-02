@@ -1,56 +1,33 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./globals.css";
 import { PersonalizationProvider } from "@/lib/context/personalization-context";
-import { IBM_Plex_Sans, Inter, Outfit, Akshar } from "next/font/google";
+import localFont from "next/font/local";
 
-const headingFont = Outfit({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+// The font files live in app/fonts, so building the site doesn't depend on Google Fonts
+const headingFont = localFont({
+  src: "./fonts/outfit.woff2",
+  weight: "300 600",
   variable: "--font-heading",
 });
 
-const bodyFont = IBM_Plex_Sans({
-  subsets: ["latin"],
-  weight: ["400", "600"],
+const bodyFont = localFont({
+  src: "./fonts/ibm-plex-sans.woff2",
+  weight: "400 600",
   variable: "--font-body",
 });
 
-const interFont = Inter({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+const interFont = localFont({
+  src: "./fonts/inter.woff2",
+  weight: "300 600",
   variable: "--font-inter",
 });
 
-const aksharFont = Akshar({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  variable: "--font-akshar",
+const vibrantFont = localFont({
+  src: "./fonts/bricolage-grotesque.woff2",
+  weight: "400 700",
+  variable: "--font-vibrant",
 });
-
-// Temporarily disable Google Fonts to test if they're causing the 500 error
-// const headingFont = Outfit({
-//   subsets: ["latin"],
-//   weight: ["300", "400", "500", "600"],
-//   variable: "--font-heading",
-// });
-
-// const bodyFont = IBM_Plex_Sans({
-//   subsets: ["latin"],
-//   weight: ["400", "600"],
-//   variable: "--font-body",
-// });
-
-// const interFont = Inter({
-//   subsets: ["latin"],
-//   weight: ["300", "400", "500", "600"],
-//   variable: "--font-inter",
-// });
-
-// const aksharFont = Akshar({
-//   subsets: ["latin"],
-//   weight: ["300", "400", "500", "600"],
-//   variable: "--font-akshar",
-// });
 
 export const metadata: Metadata = {
   title: "Jenny's Design Portfolio",
@@ -65,24 +42,30 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <head>
-        {/* Google tag (gtag.js) */}
-        <script async src="https://www.googletagmanager.com/gtag/js?id=G-CRNKX3EVW4"></script>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){dataLayer.push(arguments);}
-              gtag('js', new Date());
-              gtag('config', 'G-CRNKX3EVW4');
-            `,
-          }}
-        />
-      </head>
       <body
-        className={`${headingFont.variable} ${bodyFont.variable} ${interFont.variable} ${aksharFont.variable} antialiased`}
+        className={`${headingFont.variable} ${bodyFont.variable} ${interFont.variable} ${vibrantFont.variable} antialiased`}
         style={{ backgroundColor: 'var(--background-primary)', color: 'var(--text-primary)' }}
       >
+        {/* Google tag (gtag.js). Only on the published site, so local visits aren't counted */}
+        {process.env.NODE_ENV === 'production' && (
+          <>
+            <Script
+              src="https://www.googletagmanager.com/gtag/js?id=G-CRNKX3EVW4"
+              strategy="afterInteractive"
+            />
+            <Script id="google-analytics" strategy="afterInteractive">
+              {`
+                if (['localhost', '127.0.0.1'].includes(location.hostname)) {
+                  window['ga-disable-G-CRNKX3EVW4'] = true;
+                }
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', 'G-CRNKX3EVW4');
+              `}
+            </Script>
+          </>
+        )}
         <PersonalizationProvider>{children}</PersonalizationProvider>
       </body>
     </html>

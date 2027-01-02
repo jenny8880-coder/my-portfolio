@@ -43,15 +43,6 @@ export const ONBOARDING_QUESTIONS: OnboardingQuestion[] = [
   },
   {
     id: 2,
-    category: "Visual Energy",
-    question: "What makes your trip feel perfect?",
-    options: [
-      { label: "Everything flows naturally", value: THEMES.CALM },
-      { label: "Boom! It leaves you buzzing", value: THEMES.VIBRANT },
-    ],
-  },
-  {
-    id: 3,
     category: "Exploration Rhythm",
     question: "When discovering something new, what is your rhythm?",
     options: [

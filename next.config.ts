@@ -7,6 +7,12 @@ const nextConfig: NextConfig = {
     // your project has type errors.
     ignoreBuildErrors: true,
   },
+  // Disable network interface detection
+  experimental: {
+    serverActions: {
+      bodySizeLimit: '2mb',
+    },
+  },
 } satisfies NextConfig;
 
 export default nextConfig;

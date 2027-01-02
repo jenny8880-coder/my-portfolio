@@ -1,463 +1,136 @@
 'use client';
 
-import React from 'react';
 import Link from 'next/link';
-import { PortfolioData } from '@/lib/data';
-import { Sparkles, Mail, Linkedin } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { usePersonalization } from '@/lib/context/personalization-context';
-import AnimatedBackground from '@/components/AnimatedBackground';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import { PortfolioData } from '@/lib/data';
+import { ABOUT_URL, projectUrl, scrollToId } from '@/lib/project-url';
+import NeedleField from '@/components/motion/NeedleField';
+import SwitchVibe, { type SwitchHandler } from './SwitchVibe';
 
 interface FocusedThemeProps {
   data: PortfolioData;
-  onSwitchVibe: () => void;
+  onSwitchVibe: SwitchHandler;
 }
 
-// Helper component for badge
-function Badge({ text }: { text: string }) {
-  return (
-    <div className="absolute bg-[#f1f5f9] content-stretch flex gap-[4px] items-center justify-center left-[13px] px-[4px] py-[2px] rounded-[6px] top-[14px]">
-      <div aria-hidden="true" className="absolute border border-[#e2e8f0] border-solid inset-[-1px] pointer-events-none rounded-[7px]" />
-      <p className="font-[var(--font-body)] font-medium leading-[16px] not-italic relative shrink-0 text-[#4b5563] text-[12px] text-center text-nowrap">{text}</p>
-    </div>
-  );
-}
+const ease = [0.16, 1, 0.3, 1] as const;
+const navLink = 'h-[44px] px-[10px] lg:px-[16px] inline-flex items-center text-[15px] cursor-pointer transition-colors hover:text-[#dba878]';
 
-// Navigation header
-function Frame28({ name, switchVibeLabel, onSwitchVibe }: { name: string; switchVibeLabel: string; onSwitchVibe: () => void }) {
-  return (
-    <div className="content-stretch flex gap-[10px] items-center relative shrink-0 w-full">
-      <div className="basis-0 content-stretch flex grow items-center min-h-px min-w-px relative shrink-0">
-        <motion.p 
-          className="font-body font-medium leading-[26px] not-italic relative shrink-0 text-[#C99C6F] text-[16px] text-nowrap tracking-[5px]" 
-          style={{ fontFamily: 'var(--font-body)' }}
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
-        >
-          {name.toUpperCase()} | PRODUCT DESIGNER
-        </motion.p>
-      </div>
-      <div className="basis-0 content-stretch flex flex-col grow items-end min-h-px min-w-px relative shrink-0">
-        <motion.div 
-          className="content-stretch flex gap-[6px] h-[52px] items-center justify-center px-[24px] py-[14px] relative rounded-[8px] shrink-0 cursor-pointer"
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          whileHover={{ scale: 1.05, opacity: 0.9 }}
-          whileTap={{ scale: 0.95 }}
-          transition={{ duration: 0.6, ease: "easeOut", delay: 0.1 }}
-          onClick={onSwitchVibe}
-        >
-          <Sparkles size={20} className="text-white" />
-          <p className="font-body font-medium leading-[24px] not-italic relative shrink-0 text-[16px] text-nowrap text-white" style={{ fontFamily: 'var(--font-body)' }}>{switchVibeLabel}</p>
-        </motion.div>
-      </div>
-    </div>
-  );
-}
+const MotionLink = motion.create(Link);
 
-// Hero section
-function Frame27({ bio }: { bio: PortfolioData['hero']['bio'] }) {
-  // Extract the main statement from bio text
-  // For Focused theme, we'll use a transformed version of the bio
-  const words = bio.text.split(' ');
-  const highlightedWords = bio.highlightedWords.map(w => w.toLowerCase());
-  
+// Each line of the headline slides up from behind an edge
+function HeadlineLine({ children, order, className = '' }: { children: React.ReactNode; order: number; className?: string }) {
   return (
-    <div className="content-stretch flex flex-col gap-[20px] items-start relative shrink-0">
-      <div className="content-stretch flex flex-col items-start relative shrink-0">
-        <motion.p 
-          className="font-light leading-[152px] not-italic relative shrink-0 text-[136px] tracking-[-8px] w-[992px]" 
-          style={{ fontFamily: 'var(--font-inter)', fontWeight: 300 }}
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: "easeOut", delay: 0.2 }}
-        >
-          <motion.span 
-            style={{ color: 'rgba(225, 225, 225, 0.9)' }}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-          >
-            Crafting digital
-          </motion.span>
-        </motion.p>
-        <motion.p 
-          className="font-light leading-[152px] not-italic relative shrink-0 text-[136px] tracking-[-8px] w-[992px]" 
-          style={{ fontFamily: 'var(--font-inter)', fontWeight: 300 }}
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: "easeOut", delay: 0.3 }}
-        >
-          <motion.span 
-            style={{ color: 'rgba(225, 225, 225, 0.9)' }}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.5 }}
-          >
-            experiences that
-          </motion.span>
-        </motion.p>
-        <motion.p 
-          className="font-light leading-[152px] not-italic relative shrink-0 text-[136px] tracking-[-8px] w-[992px]" 
-          style={{ fontFamily: 'var(--font-inter)', fontWeight: 300 }}
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: "easeOut", delay: 0.4 }}
-        >
-          <motion.span 
-            className="text-[#C99C6F]"
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5, delay: 0.7, ease: "easeOut" }}
-          >
-            matter
-          </motion.span>
-        </motion.p>
-      </div>
-      <motion.div 
-        className="content-stretch flex items-center justify-center relative shrink-0"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: "easeOut", delay: 0.8 }}
+    <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em]">
+      <motion.span
+        className={`block ${className}`}
+        initial={{ y: '112%' }}
+        animate={{ y: 0 }}
+        transition={{ duration: 1.1, delay: 0.5 + order * 0.1, ease }}
       >
-        <p className="font-light not-italic relative shrink-0 text-[#e5e7eb] text-[24px]" style={{ fontFamily: 'var(--font-inter)', fontWeight: 300 }}>
-          {bio.text}
-        </p>
-      </motion.div>
-    </div>
+        {children}
+      </motion.span>
+    </span>
   );
 }
 
-// View work button
-function Button1() {
-  const handleClick = () => {
-    const projectsSection = document.getElementById('projects-section');
-    if (projectsSection) {
-      projectsSection.scrollIntoView({ 
-        behavior: 'smooth', 
-        block: 'center' 
-      });
-      setTimeout(() => {
-        window.scrollBy({
-          top: -150,
-          behavior: 'smooth'
-        });
-      }, 100);
-    }
-  };
-
+function ProjectCard({ project, className }: { project: PortfolioData['projects'][0]; className: string }) {
   return (
-    <motion.div 
-      className="content-stretch flex gap-[8px] items-center justify-center px-[28px] py-[20px] relative shrink-0 cursor-pointer overflow-hidden group"
-      initial={{ opacity: 0, y: 20, scale: 0.95 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      whileHover="hover"
-      whileTap={{ scale: 0.95 }}
-      transition={{ duration: 0.5, ease: "easeOut", delay: 1 }}
-      onClick={handleClick}
+    <MotionLink
+      href={projectUrl(project.id)}
+      initial="hidden"
+      whileInView="shown"
+      viewport={{ once: true, amount: 0.15 }}
+      className={`focus-card group relative block overflow-hidden bg-[#1a1816] ${className}`}
     >
-      <div aria-hidden="true" className="absolute border border-[#C99C6F] border-solid inset-0 pointer-events-none z-10" />
-      <motion.div
-        className="absolute inset-0 bg-[#C99C6F]"
-        initial={{ x: '-100%' }}
-        variants={{
-          initial: { x: '-100%' },
-          hover: { x: '0%' }
-        }}
-        transition={{ duration: 0.3, ease: "easeInOut" }}
-      />
-      <motion.p 
-        className="font-normal leading-[24px] not-italic relative shrink-0 text-[20px] text-nowrap z-10 text-[#C99C6F]" 
-        style={{ fontFamily: 'var(--font-inter)', fontWeight: 400 }}
-        variants={{
-          initial: { color: '#C99C6F' },
-          hover: { color: '#000000' }
-        }}
-        transition={{ duration: 0.3 }}
+      <motion.span
+        className="absolute inset-0 block"
+        variants={{ hidden: { clipPath: 'inset(0 0 100% 0)', scale: 1.12 }, shown: { clipPath: 'inset(0 0 0% 0)', scale: 1 } }}
+        transition={{ duration: 1.2, ease }}
       >
-        VIEW WORK
-      </motion.p>
-      <motion.svg 
-        className="relative shrink-0 size-[24px] self-center z-10" 
-        fill="none" 
-        viewBox="0 0 32 32"
-        animate={{
-          x: [0, 4, 0],
-        }}
-        transition={{
-          duration: 1.5,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-      >
-        <motion.path 
-          clipRule="evenodd" 
-          d="M16 4L26 14L16 24M26 14H6" 
-          stroke="#C99C6F"
-          strokeWidth="2" 
-          strokeLinecap="round" 
-          strokeLinejoin="round" 
-          fillRule="evenodd"
-          variants={{
-            initial: { stroke: '#C99C6F' },
-            hover: { stroke: '#000000' }
-          }}
-          transition={{ duration: 0.3 }}
-        />
-      </motion.svg>
-    </motion.div>
+        <img src={project.imageFocused || project.image} alt="" className="focus-picture size-full object-cover" />
+        <span className="absolute inset-0 bg-linear-to-t from-black/75 via-black/10 to-transparent" />
+      </motion.span>
+      <span className="focus-corners" aria-hidden="true" />
+      <span className="absolute left-[18px] right-[18px] lg:left-[28px] lg:right-[28px] bottom-[16px] lg:bottom-[24px] flex items-end justify-between gap-[16px]">
+        <span>
+          <h3 className="text-[22px] lg:text-[28px] leading-[1.2] font-medium tracking-[-0.03em]">{project.title}</h3>
+          <span className="block mt-[4px] text-[14px] lg:text-[15px] text-white/80">{project.description}</span>
+        </span>
+        <span className="shrink-0 flex items-center gap-[10px] text-[13px] lg:text-[14px] text-[#eec49d]">
+          <span className="max-sm:hidden">{project.badge}</span>
+          <ArrowUpRight size={20} aria-hidden="true" className="transition-transform duration-500 group-hover:translate-x-[3px] group-hover:-translate-y-[3px]" />
+        </span>
+      </span>
+    </MotionLink>
   );
 }
 
-// Project card component
-function ProjectCard({ project, isLarge = false }: { project: PortfolioData['projects'][0]; isLarge?: boolean }) {
-  // Use focused image if available, otherwise fall back to regular image
-  const imageSrc = project.imageFocused || project.image;
-  
-  // Get the detail page URL for projects with contentImages
-  const getProjectUrl = () => {
-    if (project.id === 'kemtai') return '/work/kemtai';
-    if (project.id === 'philips') return '/work/medical';
-    if (project.id === 'adaptive-portfolio') return '/work/adaptive-portfolio';
-    if (project.id === 'selected-work') return '/work/selected-work';
-    return '#'; // No detail page for other projects
-  };
-  
-  const projectUrl = getProjectUrl();
-  const hasDetailPage = project.id === 'kemtai' || project.id === 'philips' || project.id === 'adaptive-portfolio' || project.id === 'selected-work';
-  
-  if (isLarge) {
-    const cardContent = (
-      <motion.div
-        className="bg-[#1c222f] h-[336px] overflow-hidden relative w-full cursor-pointer"
-        whileHover={{ y: -8, scale: 1.02, boxShadow: '0px 8px 30px 0px rgba(0,0,0,0.4)' }}
-        transition={{ duration: 0.4, ease: "easeOut" }}
-      >
-        <motion.img 
-          alt={project.title} 
-          className="absolute top-0 left-0 w-full h-full object-cover pointer-events-none" 
-          src={imageSrc}
-          style={{ objectFit: 'cover', objectPosition: 'center' }}
-          whileHover={{ scale: 1.1 }}
-          transition={{ duration: 0.4, ease: "easeOut" }}
-        />
-      <Badge text={project.badge} />
-      <motion.div 
-        className="absolute flex flex-col items-start left-[24px] right-[24px] z-10" 
-        style={{ bottom: '40px' }}
-        initial={{ opacity: 1 }}
-        whileHover={{ y: -4 }}
-        transition={{ duration: 0.4, ease: "easeOut" }}
-      >
-        <motion.p 
-          className="font-inter font-medium leading-[1.5] not-italic relative shrink-0 text-[20px] text-nowrap text-white" 
-          style={{ fontFamily: 'var(--font-inter)' }}
-          whileHover={{ x: 4 }}
-          transition={{ duration: 0.3 }}
-        >
-          {project.title}
-        </motion.p>
-        <p className="basis-0 font-inter font-normal grow leading-[1.5] min-h-px min-w-px not-italic relative shrink-0 text-white text-[14px]" style={{ fontFamily: 'var(--font-inter)' }}>{project.description}</p>
-      </motion.div>
-    </motion.div>
-    );
-    
-    if (hasDetailPage) {
-      return (
-        <Link href={projectUrl} className="block w-full">
-          {cardContent}
-        </Link>
-      );
-    }
-    
-    return cardContent;
-  }
-  
-  const cardContent = (
-    <motion.div
-      className="bg-[#1c222f] h-[280px] overflow-hidden relative w-full cursor-pointer"
-      whileHover={{ y: -8, scale: 1.02, boxShadow: '0px 8px 30px 0px rgba(0,0,0,0.4)' }}
-      transition={{ duration: 0.4, ease: "easeOut" }}
-    >
-      <motion.img 
-        alt={project.title} 
-        className="absolute top-0 left-0 w-full h-full object-cover pointer-events-none" 
-        src={imageSrc}
-        style={{ objectFit: 'cover', objectPosition: 'center' }}
-        whileHover={{ scale: 1.1 }}
-        transition={{ duration: 0.4, ease: "easeOut" }}
-      />
-      <Badge text={project.badge} />
-      <motion.div 
-        className="absolute flex flex-col items-start left-[24px] right-[24px] z-10" 
-        style={{ bottom: '40px' }}
-        initial={{ opacity: 1 }}
-        whileHover={{ y: -4 }}
-        transition={{ duration: 0.4, ease: "easeOut" }}
-      >
-        <motion.p 
-          className="font-inter font-medium leading-[1.5] not-italic relative shrink-0 text-[20px] text-nowrap text-white" 
-          style={{ fontFamily: 'var(--font-inter)' }}
-          whileHover={{ x: 4 }}
-          transition={{ duration: 0.3 }}
-        >
-          {project.title}
-        </motion.p>
-        <p className="basis-0 font-inter font-normal grow leading-[1.5] min-h-px min-w-px not-italic relative shrink-0 text-white text-[14px]" style={{ fontFamily: 'var(--font-inter)' }}>{project.description}</p>
-      </motion.div>
-    </motion.div>
-  );
-  
-  if (hasDetailPage) {
-    return (
-      <Link href={projectUrl} className="block w-full no-underline" style={{ textDecoration: 'none' }}>
-        {cardContent}
-      </Link>
-    );
-  }
-  
-  return cardContent;
-}
-
-// Projects grid
-function Frame20({ projects }: { projects: PortfolioData['projects'] }) {
-  return (
-    <div id="projects-section" className="flex flex-col gap-[24px] items-start relative shrink-0 w-full max-w-[990px] mx-auto mt-[40px]">
-      {/* First row - large card (full width) */}
-      <motion.div
-        className="flex items-center relative shrink-0 w-full"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.3, ease: "easeOut" }}
-      >
-        <ProjectCard project={projects[0]} isLarge={true} />
-      </motion.div>
-      
-      {/* Second row - left column (stacked) and right column (selected work) */}
-      <motion.div
-        className="flex gap-[24px] items-start relative shrink-0 w-full"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.4, ease: "easeOut" }}
-      >
-        {/* Left column - two cards stacked vertically */}
-        <div className="flex flex-col gap-[24px] items-start relative shrink-0 flex-1">
-          <ProjectCard project={projects[1]} />
-          <ProjectCard project={projects[2]} />
-        </div>
-        
-        {/* Right column - selected work card */}
-        {projects[3] && (
-          <motion.div 
-            className="bg-[#1c222f] h-[584px] overflow-hidden relative w-[429px] cursor-pointer"
-            whileHover={{ y: -8, scale: 1.02, boxShadow: '0px 8px 30px 0px rgba(0,0,0,0.4)' }}
-            transition={{ duration: 0.4, ease: "easeOut" }}
-          >
-            <motion.img 
-              alt={projects[3].title} 
-              className="absolute top-0 left-0 w-full h-full object-cover pointer-events-none" 
-              src={projects[3].imageFocused || projects[3].image}
-              style={{ objectFit: 'cover', objectPosition: 'center' }}
-              whileHover={{ scale: 1.1 }}
-              transition={{ duration: 0.4, ease: "easeOut" }}
-            />
-            <Badge text={projects[3].badge} />
-            <motion.div 
-              className="absolute bottom-[40px] flex flex-col items-start left-[24px] right-[24px] z-10"
-              initial={{ opacity: 1 }}
-              whileHover={{ y: -4 }}
-              transition={{ duration: 0.4, ease: "easeOut" }}
-            >
-              <motion.p 
-                className="font-inter font-medium leading-[1.5] not-italic relative shrink-0 text-[20px] text-nowrap text-white" 
-                style={{ fontFamily: 'var(--font-inter)' }}
-                whileHover={{ x: 4 }}
-                transition={{ duration: 0.3 }}
-              >
-                {projects[3].title}
-              </motion.p>
-              <p className="basis-0 font-inter font-normal grow leading-[1.5] min-h-px min-w-px not-italic relative shrink-0 text-white text-[14px]" style={{ fontFamily: 'var(--font-inter)' }}>{projects[3].description}</p>
-            </motion.div>
-          </motion.div>
-        )}
-      </motion.div>
-    </div>
-  );
-}
-
-// Social icons
-function Frame30({ social }: { social: PortfolioData['social'] }) {
-  return (
-    <div className="content-stretch flex gap-[31px] items-start relative shrink-0">
-      <motion.a
-        href={social.email.url}
-        className="content-stretch flex items-center justify-center relative shrink-0 size-[48px] cursor-pointer border border-[#c99c6f]"
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
-        transition={{ duration: 0.2 }}
-      >
-        <Mail size={24} className="text-[#c99c6f]" />
-      </motion.a>
-      <motion.a
-        href={social.linkedin.url}
-        className="content-stretch flex items-center justify-center relative shrink-0 size-[48px] cursor-pointer border border-[#c99c6f]"
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
-        transition={{ duration: 0.2 }}
-      >
-        <Linkedin size={24} className="text-[#c99c6f]" fill="#c99c6f" strokeWidth={0} />
-      </motion.a>
-    </div>
-  );
-}
+// Where each card sits in the desktop grid
+const CARD_PLACES = [
+  'h-[240px] sm:h-[320px] lg:h-[372px] lg:col-span-12',
+  'h-[240px] sm:h-[320px] lg:h-[304px] lg:col-span-7',
+  'h-[240px] sm:h-[320px] lg:h-[304px] lg:col-span-7 lg:col-start-1 lg:row-start-3',
+  'h-[380px] sm:h-[460px] lg:h-auto lg:col-span-5 lg:col-start-8 lg:row-start-2 lg:row-span-2',
+];
 
 export default function FocusedTheme({ data, onSwitchVibe }: FocusedThemeProps) {
+  const contactLink = 'group flex items-center justify-between h-[88px] lg:h-[132px] border-t border-white/15 text-[28px] lg:text-[52px] tracking-[-0.04em] transition-colors duration-300 hover:text-[#dba878]';
   return (
-    <div 
-      className="content-stretch flex items-start justify-center relative w-full min-h-screen overflow-x-hidden" 
-      data-name="Focused"
-      style={{
-        background: 'radial-gradient(ellipse 600px 450px at 295px 300px, rgba(49,39,32,1) 0%, rgba(12,12,12,1) 75%) no-repeat center / 100% 100%',
-      }}
-    >
-      <AnimatedBackground />
-      <div className="content-stretch flex flex-col gap-[96px] items-center pb-[96px] pt-[48px] px-[96px] relative shrink-0 w-full max-w-[1440px] z-10">
-        {/* Main content */}
-        <div className="relative shrink-0 w-full">
-          <div className="flex flex-col items-center size-full">
-            <div className="content-stretch flex flex-col gap-[112px] items-center px-[128px] py-0 relative w-full">
-              {/* Header and Hero */}
-              <motion.div 
-                className="content-stretch flex flex-col gap-[64px] items-start relative shrink-0 w-full"
-                initial={{ opacity: 0, y: -20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, ease: "easeOut" }}
-              >
-                <Frame28 name={data.hero.name} switchVibeLabel={data.navigation.switchVibeButton.label} onSwitchVibe={onSwitchVibe} />
-                <div className="content-stretch flex flex-col gap-[40px] items-start relative shrink-0">
-                  <Frame27 bio={data.hero.bio} />
-                  <Button1 />
-                </div>
-              </motion.div>
-              
-              {/* Projects */}
-              <Frame20 projects={data.projects} />
-            </div>
-          </div>
+    <div data-name="Focused" className="relative w-full overflow-x-clip bg-[#0c0c0c] text-[#f3eee7]" style={{ fontFamily: 'var(--font-inter)' }}>
+      <section id="home" className="relative flex flex-col h-[100svh] min-h-[680px] max-h-[1080px]">
+        <div className="absolute inset-0 focus-field">
+          <NeedleField />
         </div>
-        
-        {/* Social icons */}
-        <motion.div
-          className="mt-[40px] mb-[40px]"
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.2, ease: "easeOut" }}
-        >
-          <Frame30 social={data.social} />
-        </motion.div>
-      </div>
+
+        <header className="relative z-10 flex items-center justify-between h-[72px] lg:h-[96px] px-[12px] lg:px-[44px]">
+          <nav className="flex" aria-label="Main">
+            <Link href={ABOUT_URL} className={navLink}>About</Link>
+            <button type="button" className={navLink} onClick={() => scrollToId('projects-section')}>Work</button>
+          </nav>
+          <SwitchVibe theme="focused" label={data.navigation.switchVibeButton.label} onSwitchVibe={onSwitchVibe} className="hover:text-[#dba878]" />
+        </header>
+
+        <div className="relative z-10 flex-1 flex flex-col lg:justify-center px-[22px] lg:px-[60px] pt-[24px] lg:pt-0 lg:pb-[72px]">
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.4 }} className="text-[15px] lg:text-[17px] text-[#dba878]">
+            {data.hero.name}, product designer
+          </motion.p>
+          <h1 className="mt-[14px] lg:mt-[22px] text-[clamp(38px,11.7vw,44px)] sm:text-[76px] lg:text-[clamp(68px,6.7vw,112px)] leading-[0.98] font-medium tracking-[-0.06em]">
+            <HeadlineLine order={0}>Crafting digital</HeadlineLine>
+            <HeadlineLine order={1}>experiences that</HeadlineLine>
+            <HeadlineLine order={2} className="text-[#dba878]">matter</HeadlineLine>
+          </h1>
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 1, ease }}>
+            <p className="mt-[20px] lg:mt-[32px] max-w-[26em] text-[16px] lg:text-[20px] leading-[1.5] text-white/80">{data.hero.bio.text}</p>
+            <button
+              type="button"
+              onClick={() => scrollToId('projects-section')}
+              className="focus-button group mt-[24px] lg:mt-[40px] h-[52px] lg:h-[60px] px-[24px] lg:px-[28px] inline-flex items-center gap-[14px] text-[16px] lg:text-[17px] font-medium cursor-pointer"
+            >
+              View work
+              <ArrowDown size={18} aria-hidden="true" className="transition-transform duration-500 group-hover:translate-y-[4px]" />
+            </button>
+          </motion.div>
+        </div>
+      </section>
+
+      <section id="projects-section" className="relative max-w-[1160px] mx-auto px-[20px] lg:px-[40px] pt-[48px] lg:pt-[96px] scroll-mt-[-8px]">
+        <h2 className="sr-only">Work</h2>
+        <div className="focus-grid grid lg:grid-cols-12 gap-[14px] lg:gap-[20px]">
+          {data.projects.map((project, i) => (
+            <ProjectCard key={project.id} project={project} className={CARD_PLACES[i] ?? 'h-[240px] lg:h-[304px] lg:col-span-6'} />
+          ))}
+        </div>
+      </section>
+
+      <footer className="max-w-[1160px] mx-auto px-[20px] lg:px-[40px] pt-[88px] lg:pt-[160px] pb-[40px] lg:pb-[72px]">
+        <a href={data.social.email.url} className={contactLink}>
+          Email <ArrowUpRight className="size-[28px] lg:size-[44px] transition-transform duration-500 group-hover:translate-x-[4px] group-hover:-translate-y-[4px]" strokeWidth={1.25} aria-hidden="true" />
+        </a>
+        <a href={data.social.linkedin.url} target="_blank" rel="noopener noreferrer" className={`${contactLink} border-b`}>
+          LinkedIn <ArrowUpRight className="size-[28px] lg:size-[44px] transition-transform duration-500 group-hover:translate-x-[4px] group-hover:-translate-y-[4px]" strokeWidth={1.25} aria-hidden="true" />
+        </a>
+      </footer>
     </div>
   );
 }
-

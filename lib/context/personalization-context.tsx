@@ -55,8 +55,8 @@ function derivePreferencesFromAnswers(answers: AnswerMap): {
   const theme: ThemeId =
     vibrantVotes > calmVotes ? "vibrant" : (DEFAULT_THEME as ThemeId);
 
-  // Motion & density are driven by question 3 in this case study.
-  const rhythmQuestion = ONBOARDING_QUESTIONS.find((q) => q.id === 3);
+  // Motion & density are driven by question 2 in this case study.
+  const rhythmQuestion = ONBOARDING_QUESTIONS.find((q) => q.id === 2);
   const rhythmAnswer = rhythmQuestion ? answers[rhythmQuestion.id] : undefined;
 
   const motion: MotionLevel =

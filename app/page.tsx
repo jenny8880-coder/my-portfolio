@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { flushSync } from 'react-dom';
+import { MotionConfig } from 'framer-motion';
 // 1. IMPORT THE DATA (The Bread)
 import { portfolioData } from '@/lib/data'; 
 import { type ThemeId } from '@/lib/context/personalization-context';
@@ -8,8 +10,7 @@ import Onboarding from '@/components/Onboarding';
 import CalmTheme from '@/components/themes/CalmTheme';
 import FocusedTheme from '@/components/themes/FocusedTheme';
 import VibrantTheme from '@/components/themes/VibrantTheme';
-import AnimatedBackground from '@/components/AnimatedBackground';
-import MobileBlock from '@/components/MobileBlock';
+import PageLoader from '@/components/motion/PageLoader';
 
 export default function Home() {
   const [showOnboarding, setShowOnboarding] = useState(true);
@@ -21,10 +22,11 @@ export default function Home() {
   // Initialize theme from localStorage and check hash navigation
   useEffect(() => {
     try {
-      // Only run on client side
-      if (typeof window === 'undefined') return;
-      
+      // Set isClient immediately
       setIsClient(true);
+      
+      // Only run client-side code if window is available
+      if (typeof window === 'undefined') return;
       
       // Check if URL has hash (coming from project detail page)
       const hash = window.location.hash;
@@ -42,20 +44,7 @@ export default function Home() {
         
         // Scroll to projects section after a brief delay
         setTimeout(() => {
-          // Try projects-section first, then work as fallback
-          const projectsSection = document.getElementById('projects-section') || document.getElementById('work');
-          if (projectsSection) {
-            projectsSection.scrollIntoView({ 
-              behavior: 'smooth', 
-              block: 'center' 
-            });
-            setTimeout(() => {
-              window.scrollBy({
-                top: -150,
-                behavior: 'smooth'
-              });
-            }, 100);
-          }
+          document.getElementById('projects-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }, 100);
       } else {
         // No hash = root URL visit = always show onboarding
@@ -69,80 +58,62 @@ export default function Home() {
         }
       }
     } catch (err) {
+      // For example when the browser blocks saved settings. The page still works without them.
       console.error('Error in Home useEffect:', err);
-      setIsClient(true); // Still show something
+      setIsClient(true);
     }
   }, []);
 
-  // Cycle through themes: calm -> vibrant -> focused -> calm
-  const cycleTheme = () => {
-    setCurrentTheme(prev => {
-      let nextTheme: ThemeId;
-      if (prev === 'calm') nextTheme = 'vibrant';
-      else if (prev === 'vibrant') nextTheme = 'focused';
-      else nextTheme = 'calm';
-      
-      // Save to localStorage
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('currentTheme', nextTheme);
-      }
-      
-      return nextTheme;
-    });
-  };
-
-  // Handle onboarding completion with theme selection
-  const handleOnboardingComplete = (theme: ThemeId) => {
+  const showTheme = (theme: ThemeId) => {
     setCurrentTheme(theme);
     setShowOnboarding(false);
-    // Store completion and theme in localStorage
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('onboardingCompleted', 'true');
+    try {
       localStorage.setItem('currentTheme', theme);
+    } catch {
+      // The browser blocks saved settings. The theme still changes.
     }
   };
 
-  // Don't render until client-side hydration is complete
-  if (!isClient) {
-    return (
-      <div style={{ 
-        display: 'flex', 
-        alignItems: 'center', 
-        justifyContent: 'center', 
-        minHeight: '100vh',
-        fontSize: '18px',
-        color: '#666'
-      }}>
-        <div>Loading...</div>
-      </div>
-    );
-  }
+  // The new theme opens as a growing circle from the given point, where the browser supports it
+  const openTheme = (theme: ThemeId, x: number, y: number) => {
+    const change = () => {
+      flushSync(() => showTheme(theme));
+      document.body.scrollTo({ top: 0, behavior: 'instant' });
+    };
+    if (!document.startViewTransition) {
+      change();
+      return;
+    }
+    document.documentElement.style.setProperty('--vibe-x', `${x}px`);
+    document.documentElement.style.setProperty('--vibe-y', `${y}px`);
+    document.startViewTransition(change);
+  };
+
+  // Cycle through themes: calm -> vibrant -> focused -> calm
+  const cycleTheme = (event: React.MouseEvent<HTMLElement>) => {
+    const next: Record<ThemeId, ThemeId> = { calm: 'vibrant', vibrant: 'focused', focused: 'calm' };
+    const box = event.currentTarget.getBoundingClientRect();
+    openTheme(next[currentTheme], box.left + box.width / 2, box.top + box.height / 2);
+  };
+
+  if (!isClient) return <PageLoader />;
 
   if (showOnboarding) {
     return (
-      <>
-        <MobileBlock />
-        <Onboarding 
-          onComplete={handleOnboardingComplete} 
-          onSkip={() => handleOnboardingComplete('calm')}
-        />
-      </>
+      <MotionConfig reducedMotion="user">
+        <Onboarding onComplete={(theme) => openTheme(theme, window.innerWidth / 2, window.innerHeight / 2)} />
+      </MotionConfig>
     );
   }
 
   return (
-    <>
-      <MobileBlock />
-      <main className="relative min-h-screen transition-colors duration-500">
-        <AnimatedBackground theme={currentTheme} />
-
-        <div className="relative z-10">
-          {/* 2. FEED THE DATA TO THE THEMES */}
-          {currentTheme === 'calm' && <CalmTheme data={portfolioData} onSwitchVibe={cycleTheme} />}
-          {currentTheme === 'focused' && <FocusedTheme data={portfolioData} onSwitchVibe={cycleTheme} />}
-          {currentTheme === 'vibrant' && <VibrantTheme data={portfolioData} onSwitchVibe={cycleTheme} />}
-        </div>
+    <MotionConfig reducedMotion="user">
+      <main className="relative min-h-screen">
+        {/* 2. FEED THE DATA TO THE THEMES */}
+        {currentTheme === 'calm' && <CalmTheme data={portfolioData} onSwitchVibe={cycleTheme} />}
+        {currentTheme === 'focused' && <FocusedTheme data={portfolioData} onSwitchVibe={cycleTheme} />}
+        {currentTheme === 'vibrant' && <VibrantTheme data={portfolioData} onSwitchVibe={cycleTheme} />}
       </main>
-    </>
+    </MotionConfig>
   );
 }

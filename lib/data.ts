@@ -32,7 +32,7 @@ export interface PortfolioData {
     image: string;
     imageFocused?: string; // Optional focused theme image
     imageBackgroundColor: string;
-    contentImages?: string[]; // Array of image paths for detail view
+    hasDetailPage?: boolean; // Shown in the previous / next links on the project pages
   }>;
 }
 
@@ -70,13 +70,9 @@ export const portfolioData: PortfolioData = {
       description: 'AI-powered physical therapy platform',
       badge: 'Showcase',
       image: '/images/kemtai_project_calm.png',
-      imageFocused: '/images/kemtai_focused.png',
+      imageFocused: '/images/web/kemtai_focused.webp',
       imageBackgroundColor: '#e9f2f9',
-      contentImages: [
-        '/kemtai/kemtai-section-1.png',
-        '/kemtai/kemtai-section-2.png',
-        '/kemtai/kemtai-section-3.png'
-      ]
+      hasDetailPage: true
     },
     {
       id: 'philips',
@@ -84,14 +80,9 @@ export const portfolioData: PortfolioData = {
       description: 'Heart imaging and navigation system',
       badge: 'Case study',
       image: '/images/philips_project_calm.png',
-      imageFocused: '/images/philips_project_focused.png',
+      imageFocused: '/images/web/philips_project_focused.webp',
       imageBackgroundColor: '#eef3f9',
-      contentImages: [
-        '/medical/medical-section-1.png',
-        '/medical/medical-section-2.png',
-        '/medical/medical-section-3.png',
-        '/medical/medical-section-4.png'
-      ]
+      hasDetailPage: true
     },
     {
       id: 'adaptive-portfolio',
@@ -99,13 +90,9 @@ export const portfolioData: PortfolioData = {
       description: 'My portfolio',
       badge: 'Case study',
       image: '/images/adaptive_portfolio_calm.png',
-      imageFocused: '/images/portfolio_project_focused.png',
+      imageFocused: '/images/web/portfolio_project_focused.webp',
       imageBackgroundColor: '#eaf1fb',
-      contentImages: [
-        '/portfolio/portfolio-section-1.png',
-        '/portfolio/portfolio-section-2.png',
-        '/portfolio/portfolio-section-3.png'
-      ]
+      hasDetailPage: true
     },
     {
       id: 'selected-work',
@@ -113,17 +100,9 @@ export const portfolioData: PortfolioData = {
       description: 'Some of my work through the years',
       badge: 'Showcase',
       image: '/images/selected_work_calm.png',
-      imageFocused: '/images/selected_work_focused.png',
+      imageFocused: '/images/web/selected_work_focused.webp',
       imageBackgroundColor: '#edf1fa',
-      contentImages: [
-        '/selected/1.png',
-        '/selected/2.png',
-        '/selected/3.png',
-        '/selected/4.png',
-        '/selected/5.png',
-        '/selected/6.png',
-        '/selected/7.png'
-      ]
+      hasDetailPage: true
     }
   ]
 };

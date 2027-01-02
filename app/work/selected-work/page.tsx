@@ -2,17 +2,11 @@
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { portfolioData } from '@/lib/data';
-import { useEffect, useState } from 'react';
+import SelectedWorkCase from '@/components/work/SelectedWorkCase';
 
 export default function SelectedWorkShowcase() {
-  const [cacheBuster, setCacheBuster] = useState<string>('');
-
-  // Find the selected-work project from data
-  const project = portfolioData.projects.find(p => p.id === 'selected-work');
-  const contentImages = project?.contentImages || [];
-  
-  // Get projects that have detail pages (contentImages)
-  const projectsWithDetailPages = portfolioData.projects.filter(p => p.contentImages && p.contentImages.length > 0);
+  // Get projects that have detail pages
+  const projectsWithDetailPages = portfolioData.projects.filter(p => p.hasDetailPage);
   const currentIndex = projectsWithDetailPages.findIndex(p => p.id === 'selected-work');
   const previousProject = currentIndex > 0 ? projectsWithDetailPages[currentIndex - 1] : null;
   const nextProject = currentIndex < projectsWithDetailPages.length - 1 ? projectsWithDetailPages[currentIndex + 1] : null;
@@ -26,35 +20,11 @@ export default function SelectedWorkShowcase() {
     return '#';
   };
 
-  // Cache busting for image updates
-  useEffect(() => {
-    // Set cache buster only on client side to avoid hydration mismatch
-    setCacheBuster(`?t=${Date.now()}`);
-  }, []);
-
-  // Force refresh images on window focus and visibility change (helps catch file updates)
-  useEffect(() => {
-    const handleFocus = () => {
-      setCacheBuster(`?t=${Date.now()}`);
-    };
-    const handleVisibilityChange = () => {
-      if (!document.hidden) {
-        setCacheBuster(`?t=${Date.now()}`);
-      }
-    };
-    window.addEventListener('focus', handleFocus);
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    return () => {
-      window.removeEventListener('focus', handleFocus);
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-    };
-  }, []);
-
   return (
     <main className="min-h-screen bg-white flex flex-col items-center w-full pb-20">
       
       {/* Back Navigation */}
-      <nav className="w-full max-w-[1440px] px-[120px] py-8 border-b border-gray-200">
+      <nav className="w-full max-w-[1440px] px-[20px] lg:px-[120px] py-5 lg:py-8 border-b border-gray-200">
         <Link 
           href="/#projects-section"
           className="inline-flex items-center gap-2 text-gray-700 hover:text-black transition-colors group"
@@ -64,24 +34,10 @@ export default function SelectedWorkShowcase() {
         </Link>
       </nav>
 
-      {/* Render images from contentImages array - no gaps between images */}
-      {contentImages.map((imagePath, index) => (
-        <section 
-          key={index} 
-          className="w-full max-w-[1440px] px-[120px]"
-        >
-          <img 
-            key={`${imagePath}-${cacheBuster}`}
-            src={`${imagePath}${cacheBuster}`}
-            alt={`${project?.title || 'Selected Work'} - Section ${index + 1}`}
-            className="w-full h-auto"
-            loading={index === 0 ? 'eager' : 'lazy'}
-          />
-        </section>
-      ))}
+      <SelectedWorkCase />
 
       {/* Project Navigation */}
-      <nav className="w-full max-w-[1440px] px-[120px] py-12 mt-16 border-t border-gray-200">
+      <nav className="w-full max-w-[1440px] px-[20px] lg:px-[120px] py-8 lg:py-12 mt-8 lg:mt-16 border-t border-gray-200">
         <div className="flex justify-between items-center">
           {/* Previous Project Button */}
           {previousProject ? (
@@ -128,12 +84,6 @@ export default function SelectedWorkShowcase() {
           )}
         </div>
       </nav>
-
-      {/* SEO & Accessibility (Hidden Text) */}
-      <div className="sr-only">
-        <h1>Selected Work - Portfolio</h1>
-        <p>A collection of selected design projects and case studies.</p>
-      </div>
 
     </main>
   );
